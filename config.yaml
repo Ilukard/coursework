@@ -1,0 +1,2 @@
+database_url: "postgres://user:aboba123@localhost:5432/crypto_game_db"
+jwt_secret: "aboba123"

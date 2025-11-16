@@ -1,0 +1,77 @@
+/* File: src/pages/LevelSelectPage.css */
+.level-select-container {
+  padding: 40px;
+  text-align: center;
+}
+
+.level-select-container h1 {
+  color: #eee;
+  margin-bottom: 40px;
+}
+
+.levels-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 20px;
+  max-width: 1000px;
+  margin: 0 auto 40px;
+}
+
+.level-card {
+  background-color: #3a3a3a;
+  border: 2px solid #555;
+  color: #ddd;
+  padding: 20px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 150px;
+  position: relative;
+}
+
+.level-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 15px rgba(0, 0, 0, 0.4);
+  border-color: #4CAF50;
+}
+
+.level-id {
+  font-size: 2.5em;
+  font-weight: bold;
+  color: #aaa;
+}
+
+.level-title {
+  margin-top: 10px;
+  font-size: 1.1em;
+}
+
+.level-card.completed {
+  background-color: #2a4a2b;
+  border-color: #4CAF50;
+}
+
+.level-card.completed .level-id {
+    color: #4CAF50;
+}
+
+.checkmark {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  font-size: 1.5em;
+  color: #4CAF50;
+}
+
+.logout-button {
+  padding: 10px 20px;
+  background-color: #f44336;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}

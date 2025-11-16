@@ -1,0 +1,46 @@
+package main
+
+import (
+	"context"
+	"crypto-game/internal/auth"
+	"crypto-game/internal/config"
+	"crypto-game/internal/handler"
+	"crypto-game/internal/storage"
+	"github.com/gin-gonic/gin"
+	"log"
+)
+
+func main() {
+	cfg, err := config.LoadConfig("config.yaml")
+	if err != nil {
+		log.Fatalf("failed to load config: %v", err)
+	}
+
+	store, err := storage.New(context.Background(), cfg.DatabaseURL)
+	if err != nil {
+		log.Fatalf("failed to connect to database: %v", err)
+	}
+	defer store.Close()
+	
+	tokenGenerator := auth.NewTokenGenerator(cfg.JWTSecret)
+
+	log.Println("Successfully connected to the database!")
+
+	r := gin.Default()
+
+	api := r.Group("/api")
+	{
+		api.POST("/register", handler.RegisterUser(store))
+		api.POST("/login", handler.LoginUser(store, tokenGenerator))
+	}
+
+	r.GET("/ping", func(c *gin.Context) {
+		if err := store.Ping(c.Request.Context()); err != nil {
+			c.JSON(500, gin.H{"status": "db connection failed"})
+			return
+		}
+		c.JSON(200, gin.H{"message": "pong", "db_status": "ok"})
+	})
+
+	r.Run(":8081")
+
