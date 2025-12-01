@@ -7,6 +7,7 @@ import (
 	"crypto-game/internal/storage"
 	"net/http"
 	"strconv"
+	"strings"
 
 	"github.com/gin-gonic/gin"
 	"golang.org/x/crypto/bcrypt"

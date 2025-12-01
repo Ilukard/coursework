@@ -5,73 +5,92 @@
 }
 
 .level-select-container h1 {
-  color: #eee;
-  margin-bottom: 40px;
+  color: var(--matrix-green);
+  text-transform: uppercase;
+  letter-spacing: 4px;
+  margin-bottom: 50px;
+  text-shadow: 0 0 10px var(--matrix-green);
 }
 
 .levels-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 20px;
-  max-width: 1000px;
-  margin: 0 auto 40px;
+  max-width: 1200px;
+  margin: 0 auto 60px;
 }
 
 .level-card {
-  background-color: #3a3a3a;
-  border: 2px solid #555;
-  color: #ddd;
-  padding: 20px;
-  border-radius: 10px;
+  background-color: rgba(0, 0, 0, 0.8);
+  border: 1px solid var(--matrix-dim-green);
+  color: var(--matrix-dim-green);
+  width: 200px;
+  height: 120px; /* Сделал пониже */
+  padding: 15px;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: all 0.3s;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  height: 150px;
   position: relative;
 }
 
 .level-card:hover {
+  border-color: var(--matrix-green);
+  color: var(--matrix-green);
+  box-shadow: 0 0 15px var(--matrix-dim-green);
   transform: translateY(-5px);
-  box-shadow: 0 8px 15px rgba(0, 0, 0, 0.4);
-  border-color: #4CAF50;
 }
 
 .level-id {
-  font-size: 2.5em;
+  font-size: 3em;
   font-weight: bold;
-  color: #aaa;
+  opacity: 0.3;
+  position: absolute;
+  top: 5px;
+  left: 10px;
 }
 
 .level-title {
-  margin-top: 10px;
-  font-size: 1.1em;
+  font-size: 1em;
+  margin-top: 20px;
+  text-transform: uppercase;
 }
 
+/* Пройденный уровень */
 .level-card.completed {
-  background-color: #2a4a2b;
-  border-color: #4CAF50;
+  border-color: var(--matrix-green);
+  background-color: rgba(0, 50, 0, 0.6);
 }
 
 .level-card.completed .level-id {
-    color: #4CAF50;
+  opacity: 1;
+  color: var(--matrix-green);
 }
 
 .checkmark {
   position: absolute;
-  top: 10px;
+  top: 5px;
   right: 10px;
+  color: var(--matrix-green);
   font-size: 1.5em;
-  color: #4CAF50;
 }
 
 .logout-button {
-  padding: 10px 20px;
-  background-color: #f44336;
-  color: white;
-  border: none;
-  border-radius: 5px;
+  padding: 10px 30px;
+  background-color: black;
+  color: var(--matrix-error);
+  border: 1px solid var(--matrix-error);
   cursor: pointer;
+  text-transform: uppercase;
+  font-weight: bold;
+  transition: all 0.3s;
+}
+
+.logout-button:hover {
+  background-color: var(--matrix-error);
+  color: black;
+  box-shadow: 0 0 15px var(--matrix-error);
 }

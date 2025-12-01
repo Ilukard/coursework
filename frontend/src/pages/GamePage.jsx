@@ -8,171 +8,227 @@ import StatsPanel from '../components/StatsPanel';
 import './GamePage.css';
 import '../components/StatsPanel.css';
 
-// --- Компоненты для Drag-and-Drop (без изменений) ---
-const CharCell = ({ char, mappedChar }) => {
-  const { attributes, listeners, setNodeRef, transform } = useDraggable({ id: char });
-  const { isOver, setNodeRef: setDroppableRef } = useDroppable({ id: char });
+const RUSSIAN_ALPHABET = "АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ".split('');
+
+// --- Компоненты ---
+const CharCell = ({ char, mappedChar, isLocked, onToggleLock }) => {
+  const { attributes, listeners, setNodeRef, transform } = useDraggable({ id: mappedChar });
+  const { isOver, setNodeRef: setDroppableRef } = useDroppable({ id: mappedChar });
   const style = transform ? { transform: `translate3d(${transform.x}px, ${transform.y}px, 0)`, zIndex: 100 } : {};
   const containerStyle = { backgroundColor: isOver ? '#555' : undefined };
 
   return (
-    <div className="char-slot" ref={setDroppableRef} style={containerStyle}>
+    <div className='char-slot' ref={setDroppableRef} style={containerStyle} onDoubleClick={() => onToggleLock(mappedChar)}>
       <span className="char-label">{char}</span>
-      <div className="mapped-char" ref={setNodeRef} style={style} {...listeners} {...attributes}>
+      <div className={`mapped-char ${isLocked ? 'locked' : ''}`} ref={setNodeRef} style={style} {...listeners} {...attributes}>
         {mappedChar}
       </div>
     </div>
   );
 };
 
-const Bucket = ({ content }) => {
+const Bucket = ({ content, isLocked, onToggleLock }) => {
   const { isOver, setNodeRef } = useDroppable({ id: 'bucket' });
   const style = { backgroundColor: isOver ? '#555' : undefined };
   const DraggableBucketContent = () => {
-    const { attributes, listeners, setNodeRef, transform } = useDraggable({ id: 'bucket_content' });
+    const { attributes, listeners, setNodeRef, transform } = useDraggable({ id: content });
     const style = transform ? { transform: `translate3d(${transform.x}px, ${transform.y}px, 0)`, zIndex: 100 } : {};
-    return (
-      <div className="mapped-char" ref={setNodeRef} style={style} {...listeners} {...attributes}>
-        {content}
-      </div>
-    );
+    return <div className={`mapped-char ${isLocked ? 'locked' : ''}`} ref={setNodeRef} style={style} {...listeners} {...attributes} onDoubleClick={() => onToggleLock(content)}>{content}</div>;
   };
+  return <div className="bucket-slot" ref={setNodeRef} style={style}><span className="char-label">Bucket</span>{content ? <DraggableBucketContent /> : <div className="mapped-char">—</div>}</div>;
+};
+
+// --- Модальное окно (Попап) ---
+const Modal = ({ isOpen, type, message, onClose }) => {
+  if (!isOpen) return null;
   return (
-    <div className="bucket-slot" ref={setNodeRef} style={style}>
-      <span className="char-label">Bucket</span>
-      {content && <DraggableBucketContent />}
+    <div className="modal-overlay">
+      <div className="modal-content">
+        <h2>{type === 'success' ? 'ACCESS GRANTED' : 'ACCESS DENIED'}</h2>
+        <p>{message}</p>
+        <button className={`modal-btn ${type === 'error' ? 'error' : ''}`} onClick={onClose}>OK</button>
+      </div>
     </div>
   );
 };
 
-
-// --- Главный компонент страницы игры ---
+// --- Главный компонент ---
 const GamePage = () => {
   const { levelId } = useParams();
   const navigate = useNavigate();
   const [gameData, setGameData] = useState(null);
-  const [error, setError] = useState('');
   const [mapping, setMapping] = useState({});
-  const [decryptedText, setDecryptedText] = useState('');
   const [bucketContent, setBucketContent] = useState(null);
+  
+  const [history, setHistory] = useState([]);
+  const [lockedChars, setLockedChars] = useState([]);
+  const [highlightedWordId, setHighlightedWordId] = useState(null);
   const [isStatsVisible, setIsStatsVisible] = useState(false);
+  
+  // Состояния для модального окна
+  const [modalState, setModalState] = useState({ isOpen: false, type: 'success', message: '' });
 
   useEffect(() => {
     const fetchGameData = async () => {
       try {
         const response = await apiClient.get(`/levels/${levelId}`);
-        const text = response.data.encrypted_text.toUpperCase();
-        const alphabet = [...new Set(text.split('').filter(c => /[А-ЯЁ]/.test(c)))].sort();
-        
-        // --- ИЗМЕНЕНИЕ ЗДЕСЬ ---
-        // Изначально каждая буква шифра "расшифровывается" в саму себя.
+        const text = response.data.encrypted_text.toUpperCase().replace(/Ё/g, 'Е');
+        const uniqueEncryptedChars = [...new Set(text.split('').filter(c => /[А-Я]/.test(c)))];
         const initialMapping = {};
-        alphabet.forEach(char => { initialMapping[char] = char; }); 
-        
-        setGameData({ ...response.data, encrypted_text: text });
+        uniqueEncryptedChars.forEach((char, index) => { initialMapping[char] = RUSSIAN_ALPHABET[index]; });
         setMapping(initialMapping);
-        setError('');
-      } catch (err) { 
-        setError(`Не удалось загрузить данные для уровня ${levelId}.`); 
-        console.error(err);
-      }
+        setGameData({ ...response.data, encrypted_text: text });
+        setHistory([]);
+      } catch (err) { /*... */ }
     };
     fetchGameData();
   }, [levelId]);
 
-  useEffect(() => {
-    if (!gameData) return;
-    const newDecryptedText = gameData.encrypted_text.split('').map(char =>
-        mapping[char] || char // Если для символа нет маппинга (знаки препинания), оставляем как есть
-    ).join('');
-    setDecryptedText(newDecryptedText);
-  }, [mapping, gameData]);
+  const pushToHistory = () => { setHistory(prev => [...prev, { mapping: { ...mapping }, bucketContent }]); };
+  const handleUndo = () => {
+    if (history.length === 0) return;
+    const previousState = history[history.length - 1];
+    setMapping(previousState.mapping);
+    setBucketContent(previousState.bucketContent);
+    setHistory(prev => prev.slice(0, -1));
+  };
+  const toggleLock = (char) => {
+    setLockedChars(prev => prev.includes(char) ? prev.filter(c => c !== char) : [...prev, char]);
+  };
 
   const handleDragEnd = ({ active, over }) => {
-    if (!over) return;
-
-    const sourceId = active.id;
-    const destId = over.id;
-
-    if (destId === 'bucket' && bucketContent) {
-      return; 
-    }
-
+    if (!over || active.id === over.id) return;
+    pushToHistory();
+    const sourceGreenLetter = active.id;
+    const destTarget = over.id;
+    const findKeyByValue = (value) => Object.keys(mapping).find(key => mapping[key] === value);
     setMapping(prevMapping => {
       const newMapping = { ...prevMapping };
       let newBucketContent = bucketContent;
-
-      if (sourceId === 'bucket_content') { // Из бакета -> в слот
-        if (destId !== 'bucket') {
-          const charToSwap = newMapping[destId];
-          newMapping[destId] = newBucketContent;
-          newBucketContent = charToSwap;
-        }
-      } else { // Из слота -> ...
-        if (destId === 'bucket') { // ... в бакет
-          newBucketContent = newMapping[sourceId];
-          // Вместо буквы вставляем прочерк, показывая, что она удалена
-          newMapping[sourceId] = '—';
-        } else if (sourceId !== destId) { // ... в другой слот (своп)
-          const sourceValue = newMapping[sourceId];
-          const destValue = newMapping[destId];
-          newMapping[sourceId] = destValue;
-          newMapping[destId] = sourceValue;
-        }
+      if (destTarget === 'bucket') {
+        const sourceGrayLetter = findKeyByValue(sourceGreenLetter);
+        newBucketContent = sourceGreenLetter;
+        if (sourceGrayLetter) newMapping[sourceGrayLetter] = bucketContent || '—';
+      } else if (sourceGreenLetter === bucketContent) {
+        const destGrayLetter = findKeyByValue(destTarget);
+        if (destGrayLetter) newMapping[destGrayLetter] = sourceGreenLetter;
+        newBucketContent = destTarget;
+      } else {
+        const sourceGrayLetter = findKeyByValue(sourceGreenLetter);
+        const destGrayLetter = findKeyByValue(destTarget);
+        if (sourceGrayLetter) newMapping[sourceGrayLetter] = destTarget;
+        if (destGrayLetter) newMapping[destGrayLetter] = sourceGreenLetter;
+        else if (sourceGrayLetter && !destGrayLetter) { delete newMapping[sourceGrayLetter]; newBucketContent = sourceGreenLetter; }
       }
-
       setBucketContent(newBucketContent);
       return newMapping;
     });
   };
 
-  const handleCompleteLevel = async () => {
-    // Эту функцию мы сейчас переделаем, чтобы она проверяла ответ
-    try {
-      // Пока что старая логика, скоро обновим
-      await apiClient.post(`/levels/${levelId}/complete`);
-      alert('Уровень пройден! Возвращаемся к списку уровней.');
-      navigate('/levels');
-    } catch (err) {
-      alert('Не удалось сохранить прогресс. Попробуйте еще раз.');
-    }
+  const renderDecryptedText = () => {
+    if (!gameData) return null;
+    const parts = gameData.encrypted_text.split(/([А-ЯЁа-яё]+)/g);
+    return parts.map((part, index) => {
+      if (/[А-ЯЁа-яё]/.test(part)) {
+        const isHighlighted = index === highlightedWordId;
+        return (
+          <span key={index} className={`text-word ${isHighlighted ? 'highlighted' : ''}`} onClick={(e) => { e.stopPropagation(); setHighlightedWordId(isHighlighted ? null : index); }}>
+            {part.split('').map((char, charIndex) => {
+              const decryptedChar = mapping[char] || char;
+              const isLocked = lockedChars.includes(decryptedChar);
+              return <span key={charIndex} className={`decrypted-char ${isLocked ? 'locked' : ''}`}>{decryptedChar}</span>;
+            })}
+          </span>
+        );
+      }
+      return <span key={index}>{part}</span>;
+    });
   };
 
-  if (error) return <div style={{ color: 'red' }}>{error}</div>;
-  if (!gameData) return <div>Загрузка...</div>;
+  const handleCompleteLevel = async () => {
+    const currentDecryptedText = gameData.encrypted_text.split('').map(char => mapping[char] || char).join('');
+    try {
+      const response = await apiClient.post(`/levels/${levelId}/check`, { decrypted_text: currentDecryptedText });
+      if (response.data.correct) {
+        setModalState({ isOpen: true, type: 'success', message: 'Шифр успешно взломан! Доступ к следующему уровню открыт.' });
+      } else {
+        setModalState({ isOpen: true, type: 'error', message: 'Ошибка расшифровки. Проверьте данные и повторите попытку.' });
+      }
+    } catch (err) { /*...*/ }
+  };
 
-  const encryptedAlphabet = [...new Set(gameData.encrypted_text.split('').filter(c => /[А-ЯЁ]/.test(c)))].sort();
+  const closeModal = () => {
+    setModalState({ ...modalState, isOpen: false });
+    if (modalState.type === 'success') navigate('/levels');
+  };
+
+  if (!gameData) return <div>Загрузка системы...</div>;
+  const rawDecryptedText = gameData.encrypted_text.split('').map(char => mapping[char] || char).join('');
+  const findKeyByValue = (value) => Object.keys(mapping).find(key => mapping[key] === value);
 
   return (
     <>
+      {/* САЙДБАР С ОБУЧЕНИЕМ */}
+      <aside className="tutorial-sidebar">
+        <h2>README.txt</h2>
+        
+        <div className="tutorial-item">
+          <strong>1. ЦЕЛЬ</strong>
+          Расшифровать текст, используя метод частотного анализа.
+        </div>
+
+        <div className="tutorial-item">
+          <strong>2. УПРАВЛЕНИЕ</strong>
+          Перетаскивайте <b>БЕЛЫЕ</b> буквы внизу экрана, чтобы менять их местами.
+        </div>
+
+        <div className="tutorial-item">
+          <strong>3. МАРКЕР</strong>
+          Двойной клик по букве окрашивает её в <b>ЗЕЛЕНЫЙ</b>. Это помогает отметить верные догадки.
+        </div>
+
+        <div className="tutorial-item">
+          <strong>4. BUCKET </strong>
+          Слот справа от клавиатуры. Используйте его как карман для временного хранения лишней буквы.
+        </div>
+
+        <div className="tutorial-item">
+          <strong>5. АНАЛИЗ</strong>
+          Запустите программу <b>stat.exe</b> справа внизу, чтобы сравнить частоту букв в вашем тексте с эталоном.
+        </div>
+      </aside>
+
       <DndContext onDragEnd={handleDragEnd}>
-        <div className="game-container">
+        <div className="game-container" onClick={() => setHighlightedWordId(null)}>
           <div className="game-header">
-            <button className="nav-button" onClick={() => navigate('/levels')}>‹ Назад к уровням</button>
+            <button className="nav-button" onClick={() => navigate('/levels')}>‹ ВЫХОД</button>
             <h1>{gameData.title}</h1>
-            <button className="nav-button complete-button" onClick={handleCompleteLevel}>Завершить уровень</button>
+            <button className="nav-button complete-button" onClick={handleCompleteLevel}>ВЗЛОМАТЬ</button>
           </div>
 
-          <div className="decrypted-text-container">{decryptedText}</div>
+          <div className="decrypted-text-container">
+            {renderDecryptedText()}
+          </div>
           
-          <div className="mapping-area">
+          <div className="mapping-area" onClick={(e) => e.stopPropagation()}>
+            <button className="undo-btn" onClick={handleUndo} disabled={history.length === 0} title="Отменить">↩</button>
             <div className="cipher-alphabet">
-              {encryptedAlphabet.map(char => (
-                <CharCell key={char} char={char} mappedChar={mapping[char]} />
-              ))}
+              {RUSSIAN_ALPHABET.map(greenLetter => {
+                const grayLetter = findKeyByValue(greenLetter);
+                const isLocked = lockedChars.includes(greenLetter);
+                return <CharCell key={greenLetter} char={grayLetter || ' '} mappedChar={greenLetter} isLocked={isLocked} onToggleLock={toggleLock} />;
+              })}
             </div>
-            <Bucket content={bucketContent} />
+            <Bucket content={bucketContent} isLocked={bucketContent && lockedChars.includes(bucketContent)} onToggleLock={toggleLock} />
           </div>
         </div>
       </DndContext>
 
-      <button className="stats-trigger" onClick={() => setIsStatsVisible(true)}>📊</button>
-
-      <StatsPanel
-        text={gameData.encrypted_text}
-        isVisible={isStatsVisible}
-        onClose={() => setIsStatsVisible(false)}
-      />
+      <button className="stats-trigger" onClick={() => setIsStatsVisible(true)}>stat.exe</button>
+      <StatsPanel text={rawDecryptedText} isVisible={isStatsVisible} onClose={() => setIsStatsVisible(false)} />
+      
+      {/* Наше новое модальное окно */}
+      <Modal isOpen={modalState.isOpen} type={modalState.type} message={modalState.message} onClose={closeModal} />
     </>
   );
 };

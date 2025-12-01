@@ -1,140 +1,332 @@
 /* File: src/pages/GamePage.css */
+
+/* --- ГЛОБАЛЬНЫЕ СТИЛИ МАТРИЦЫ --- */
+:root {
+  --matrix-bg: #0d0d0d;
+  --matrix-dark: #1a1a1a;
+  --matrix-green: #00ff41; /* Тот самый зеленый */
+  --matrix-dim-green: #008f11;
+  --matrix-white: #e0e0e0;
+  --matrix-error: #ff3333;
+}
+
+body {
+  background-color: var(--matrix-bg);
+  font-family: 'Courier New', Courier, monospace; /* Консольный шрифт */
+  color: var(--matrix-white);
+}
+
+/* --- САЙДБАР С ИНСТРУКЦИЕЙ --- */
+.tutorial-sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 300px;
+  height: 100%;
+  background-color: #111;
+  border-right: 1px solid var(--matrix-dim-green);
+  padding: 20px;
+  box-sizing: border-box;
+  overflow-y: auto;
+  z-index: 100;
+  color: var(--matrix-green);
+  font-size: 0.9em;
+  line-height: 1.5;
+  text-align: left;
+  font-family: 'Courier New', Courier, monospace;
+}
+
+.tutorial-sidebar h2 {
+  border-bottom: 1px dashed var(--matrix-green);
+  padding-bottom: 10px;
+  margin-top: 0;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+.tutorial-item {
+  margin-bottom: 20px;
+}
+
+.tutorial-item strong {
+  color: #fff;
+  display: block;
+  margin-bottom: 5px;
+}
+
+/* --- ОСНОВНОЙ КОНТЕЙНЕР --- */
 .game-container {
-  font-family: sans-serif;
-  text-align: center;
+  /* Сдвигаем контент вправо, чтобы не наезжал на сайдбар */
+  margin-left: 300px; 
   padding: 20px 40px;
-  max-width: 1200px;
-  margin: auto;
+  max-width: calc(100% - 300px); /* Ширина минус сайдбар */
+  padding-bottom: 350px; 
+  box-sizing: border-box;
 }
 
 .game-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 20px;
+  margin-bottom: 30px;
 }
 
 .game-header h1 {
   margin: 0;
-  color: #eee;
-  font-size: 2em;
+  color: var(--matrix-green);
+  font-size: 1.8em;
+  text-shadow: 0 0 5px rgba(0, 255, 65, 0.5);
+  text-transform: uppercase;
 }
 
+/* КНОПКИ В СТИЛЕ ТЕРМИНАЛА */
 .nav-button {
-  background-color: #444;
-  color: #eee;
-  border: 1px solid #666;
-  padding: 10px 15px;
-  border-radius: 5px;
+  background-color: black;
+  color: var(--matrix-green);
+  border: 1px solid var(--matrix-green);
+  padding: 10px 20px;
+  border-radius: 0; /* Острые углы */
   cursor: pointer;
-  transition: background-color 0.2s;
-  font-size: 0.9em;
+  transition: all 0.2s;
+  font-family: inherit;
+  font-weight: bold;
+  text-transform: uppercase;
 }
 
 .nav-button:hover {
-  background-color: #555;
+  background-color: var(--matrix-green);
+  color: black;
+  box-shadow: 0 0 10px var(--matrix-green);
 }
 
 .complete-button {
-  background-color: #4CAF50;
-  border-color: #4CAF50;
+  border-color: var(--matrix-green);
+  box-shadow: 0 0 5px var(--matrix-dim-green);
 }
 
-.complete-button:hover {
-  background-color: #45a049;
-}
-
+/* ТЕКСТ */
 .decrypted-text-container {
-  background-color: #2a2a2a;
-  color: #eee;
-  padding: 20px;
-  border-radius: 8px;
+  background-color: #000;
+  color: var(--matrix-green);
+  padding: 30px;
+  border: 1px solid var(--matrix-dim-green);
+  border-radius: 4px;
   margin-bottom: 30px;
-  font-size: 1.6em;
-  font-family: 'Courier New', Courier, monospace;
-  letter-spacing: 2px;
-  min-height: 100px;
+  font-size: 1.5em;
+  letter-spacing: 1px;
+  min-height: 150px;
   text-align: left;
-  line-height: 1.6;
-  border: 1px solid #444;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  box-shadow: inset 0 0 20px rgba(0, 50, 0, 0.5);
 }
 
+/* Выделение слова */
+.text-word.highlighted {
+  background-color: rgba(0, 255, 65, 0.2);
+  outline: 1px dashed var(--matrix-green);
+  box-shadow: none;
+}
+
+.decrypted-char {
+  color: #888; /* Серый для неразгаданных */
+}
+
+.decrypted-char.locked {
+  color: var(--matrix-green); /* Ярко-зеленый для разгаданных */
+  text-shadow: 0 0 2px var(--matrix-green);
+  font-weight: bold;
+}
+
+/* ПАНЕЛЬ УПРАВЛЕНИЯ */
 .mapping-area {
+  position: fixed;
+  bottom: 0;
+  left: 300px; /* Начинается ПОСЛЕ сайдбара */
+  width: calc(100% - 300px); /* Ширина минус сайдбар */
+  background-color: #0a0a0a;
+  border-top: 2px solid var(--matrix-dim-green);
+  padding: 15px 20px;
   display: flex;
   justify-content: center;
-  align-items: flex-start;
-  gap: 30px;
-  margin-bottom: 30px;
+  align-items: center;
+  gap: 20px;
+  z-index: 2000;
+  box-shadow: 0 -5px 20px rgba(0, 0, 0, 0.9);
+}
+
+/* Кнопка отмены */
+.undo-btn {
+  width: 50px;
+  height: 50px;
+  background: black;
+  color: var(--matrix-green);
+  border: 1px solid var(--matrix-green);
+  font-size: 1.5em;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.undo-btn:hover:not(:disabled) {
+  background-color: var(--matrix-green);
+  color: black;
+  box-shadow: 0 0 10px var(--matrix-green);
+}
+
+.undo-btn:disabled {
+  border-color: #333;
+  color: #333;
 }
 
 .cipher-alphabet {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 10px;
-  padding: 15px;
-  background-color: #282828;
-  border-radius: 8px;
-  flex-grow: 1;
+  gap: 6px;
+  max-width: 900px;
 }
 
 .char-slot {
-  width: 60px;
-  height: 90px;
-  border: 1px dashed #555;
+  width: 45px;
+  height: 65px;
+  background-color: #111;
+  border: 1px solid #333;
+  border-radius: 2px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   align-items: center;
-  padding: 5px;
-  border-radius: 4px;
-  background-color: #3a3a3a;
+  padding: 4px;
   user-select: none;
 }
 
 .char-label {
-  font-weight: bold;
-  color: #aaa;
-  font-size: 0.9em;
+  font-size: 0.8em;
+  color: #555;
 }
 
 .mapped-char {
-  font-size: 2em;
+  font-size: 1.6em;
   font-weight: bold;
-  color: lightgreen;
+  color: #fff;
   cursor: grab;
   width: 100%;
   height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
+  margin-top: -5px;
+}
+
+.mapped-char.locked {
+  color: var(--matrix-green);
+  text-shadow: 0 0 5px var(--matrix-green);
 }
 
 .bucket-slot {
-  width: 80px;
-  height: 110px;
-  border: 2px solid #777;
+  width: 70px;
+  height: 90px;
+  border: 1px dashed var(--matrix-green);
+  border-radius: 2px;
+  background-color: #050505;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   align-items: center;
   padding: 5px;
-  border-radius: 8px;
-  background-color: #222;
+  margin-left: 10px;
 }
 
 .stats-trigger {
   position: fixed;
   bottom: 20px;
   right: 20px;
-  width: 60px;
-  height: 60px;
-  border-radius: 50%;
-  background-color: #4CAF50;
-  color: white;
-  border: none;
-  font-size: 2em;
+  width: auto;       /* Автоматическая ширина */
+  height: 40px;      /* Высота */
+  padding: 0 15px;   /* Отступы для текста */
+  border-radius: 0; 
+  background-color: black;
+  color: var(--matrix-green);
+  border: 1px solid var(--matrix-green);
+  font-size: 1em;    /* Шрифт поменьше */
+  font-weight: bold;
   cursor: pointer;
-  box-shadow: 0 4px 8px rgba(0,0,0,0.3);
-  z-index: 999;
+  z-index: 2001;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 5px rgba(0, 255, 65, 0.3);
+}
+
+.stats-trigger:hover {
+  background-color: var(--matrix-green);
+  color: black;
+  box-shadow: 0 0 15px var(--matrix-green);
+}
+
+/* --- МОДАЛЬНОЕ ОКНО (ВМЕСТО ALERT) --- */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.8);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 5000;
+  backdrop-filter: blur(2px);
+}
+
+.modal-content {
+  background-color: black;
+  border: 2px solid var(--matrix-green);
+  padding: 40px;
+  text-align: center;
+  max-width: 500px;
+  box-shadow: 0 0 20px var(--matrix-green);
+  animation: modal-pop 0.3s ease-out;
+}
+
+@keyframes modal-pop {
+  from { transform: scale(0.8); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.modal-content h2 {
+  color: var(--matrix-green);
+  font-size: 2em;
+  margin-bottom: 20px;
+  text-transform: uppercase;
+}
+
+.modal-content p {
+  color: #fff;
+  font-size: 1.2em;
+  margin-bottom: 30px;
+}
+
+.modal-btn {
+  background-color: var(--matrix-green);
+  color: black;
+  border: none;
+  padding: 15px 30px;
+  font-size: 1.2em;
+  font-weight: bold;
+  cursor: pointer;
+  text-transform: uppercase;
+}
+
+.modal-btn:hover {
+  background-color: #fff;
+  box-shadow: 0 0 15px #fff;
+}
+
+.modal-btn.error {
+  background-color: var(--matrix-error);
+  color: white;
 }

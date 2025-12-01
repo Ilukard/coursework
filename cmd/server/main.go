@@ -69,5 +69,7 @@ func main() {
 		c.JSON(200, gin.H{"message": "pong", "db_status": "ok"})
 	})
 
-	r.Run(":8081")
+	if err := r.RunTLS(":8081", "cert.pem", "key.pem"); err != nil {
+    		log.Fatalf("Failed to run server: %v", err)
+}
 }
