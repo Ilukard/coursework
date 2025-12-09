@@ -1,10 +1,7 @@
-/* File: src/pages/GamePage.css */
-
-/* --- ГЛОБАЛЬНЫЕ СТИЛИ МАТРИЦЫ --- */
 :root {
   --matrix-bg: #0d0d0d;
   --matrix-dark: #1a1a1a;
-  --matrix-green: #00ff41; /* Тот самый зеленый */
+  --matrix-green: #00ff41;
   --matrix-dim-green: #008f11;
   --matrix-white: #e0e0e0;
   --matrix-error: #ff3333;
@@ -12,11 +9,10 @@
 
 body {
   background-color: var(--matrix-bg);
-  font-family: 'Courier New', Courier, monospace; /* Консольный шрифт */
+  font-family: 'Courier New', Courier, monospace;
   color: var(--matrix-white);
 }
 
-/* --- САЙДБАР С ИНСТРУКЦИЕЙ --- */
 .tutorial-sidebar {
   position: fixed;
   top: 0;
@@ -54,12 +50,10 @@ body {
   margin-bottom: 5px;
 }
 
-/* --- ОСНОВНОЙ КОНТЕЙНЕР --- */
 .game-container {
-  /* Сдвигаем контент вправо, чтобы не наезжал на сайдбар */
   margin-left: 300px; 
   padding: 20px 40px;
-  max-width: calc(100% - 300px); /* Ширина минус сайдбар */
+  max-width: calc(100% - 300px);
   padding-bottom: 350px; 
   box-sizing: border-box;
 }
@@ -79,13 +73,12 @@ body {
   text-transform: uppercase;
 }
 
-/* КНОПКИ В СТИЛЕ ТЕРМИНАЛА */
 .nav-button {
   background-color: black;
   color: var(--matrix-green);
   border: 1px solid var(--matrix-green);
   padding: 10px 20px;
-  border-radius: 0; /* Острые углы */
+  border-radius: 0;
   cursor: pointer;
   transition: all 0.2s;
   font-family: inherit;
@@ -104,7 +97,6 @@ body {
   box-shadow: 0 0 5px var(--matrix-dim-green);
 }
 
-/* ТЕКСТ */
 .decrypted-text-container {
   background-color: #000;
   color: var(--matrix-green);
@@ -121,7 +113,6 @@ body {
   box-shadow: inset 0 0 20px rgba(0, 50, 0, 0.5);
 }
 
-/* Выделение слова */
 .text-word.highlighted {
   background-color: rgba(0, 255, 65, 0.2);
   outline: 1px dashed var(--matrix-green);
@@ -129,21 +120,20 @@ body {
 }
 
 .decrypted-char {
-  color: #888; /* Серый для неразгаданных */
+  color: #888;
 }
 
 .decrypted-char.locked {
-  color: var(--matrix-green); /* Ярко-зеленый для разгаданных */
+  color: var(--matrix-green);
   text-shadow: 0 0 2px var(--matrix-green);
   font-weight: bold;
 }
 
-/* ПАНЕЛЬ УПРАВЛЕНИЯ */
 .mapping-area {
   position: fixed;
   bottom: 0;
-  left: 300px; /* Начинается ПОСЛЕ сайдбара */
-  width: calc(100% - 300px); /* Ширина минус сайдбар */
+  left: 300px; 
+  width: calc(100% - 300px); 
   background-color: #0a0a0a;
   border-top: 2px solid var(--matrix-dim-green);
   padding: 15px 20px;
@@ -155,7 +145,6 @@ body {
   box-shadow: 0 -5px 20px rgba(0, 0, 0, 0.9);
 }
 
-/* Кнопка отмены */
 .undo-btn {
   width: 50px;
   height: 50px;
@@ -244,14 +233,14 @@ body {
   position: fixed;
   bottom: 20px;
   right: 20px;
-  width: auto;       /* Автоматическая ширина */
-  height: 40px;      /* Высота */
-  padding: 0 15px;   /* Отступы для текста */
+  width: auto;       
+  height: 40px;      
+  padding: 0 15px;  
   border-radius: 0; 
   background-color: black;
   color: var(--matrix-green);
   border: 1px solid var(--matrix-green);
-  font-size: 1em;    /* Шрифт поменьше */
+  font-size: 1em; 
   font-weight: bold;
   cursor: pointer;
   z-index: 2001;
@@ -267,7 +256,6 @@ body {
   box-shadow: 0 0 15px var(--matrix-green);
 }
 
-/* --- МОДАЛЬНОЕ ОКНО (ВМЕСТО ALERT) --- */
 .modal-overlay {
   position: fixed;
   top: 0;

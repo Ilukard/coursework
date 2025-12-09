@@ -1,4 +1,3 @@
-// File: internal/auth/auth.go
 package auth
 
 import (
@@ -12,30 +11,26 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 )
 
-// Claims определяет структуру данных, которые хранятся в JWT токене
 type Claims struct {
 	UserID   int    `json:"user_id"`
 	Username string `json:"username"`
 	jwt.RegisteredClaims
 }
 
-// TokenGenerator управляет созданием и проверкой токенов
 type TokenGenerator struct {
 	SecretKey string
 }
 
-// NewTokenGenerator создает новый экземпляр TokenGenerator
 func NewTokenGenerator(secret string) *TokenGenerator {
 	return &TokenGenerator{SecretKey: secret}
 }
 
-// GenerateToken создает новый JWT токен для пользователя
 func (g *TokenGenerator) GenerateToken(userID int, username string) (string, error) {
 	claims := &Claims{
 		UserID:   userID,
 		Username: username,
 		RegisteredClaims: jwt.RegisteredClaims{
-			ExpiresAt: jwt.NewNumericDate(time.Now().Add(24 * time.Hour)), // Токен действителен 24 часа
+			ExpiresAt: jwt.NewNumericDate(time.Now().Add(24 * time.Hour)),
 			IssuedAt:  jwt.NewNumericDate(time.Now()),
 			NotBefore: jwt.NewNumericDate(time.Now()),
 		},
@@ -45,7 +40,6 @@ func (g *TokenGenerator) GenerateToken(userID int, username string) (string, err
 	return token.SignedString([]byte(g.SecretKey))
 }
 
-// AuthMiddleware - это middleware для проверки JWT токена
 func (g *TokenGenerator) AuthMiddleware() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		authHeader := c.GetHeader("Authorization")
@@ -84,7 +78,6 @@ func (g *TokenGenerator) AuthMiddleware() gin.HandlerFunc {
 			return
 		}
 
-		// Сохраняем информацию о пользователе в контексте для последующих обработчиков
 		c.Set("user_id", claims.UserID)
 		c.Set("username", claims.Username)
 

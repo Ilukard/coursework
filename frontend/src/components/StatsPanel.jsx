@@ -1,8 +1,6 @@
-// File: src/components/StatsPanel.jsx
 import React from 'react';
 import './StatsPanel.css';
 
-// Эталонные частоты для русского языка (в %) БЕЗ БУКВЫ Ё
 const RUSSIAN_FREQ = [
   { char: 'О', freq: 10.97 }, { char: 'Е', freq: 8.45 }, { char: 'А', freq: 8.01 },
   { char: 'И', freq: 7.35 }, { char: 'Н', freq: 6.70 }, { char: 'Т', freq: 6.26 },
@@ -18,9 +16,7 @@ const RUSSIAN_FREQ = [
 ];
 
 const StatsPanel = ({ text, isVisible, onClose }) => {
-  // Считаем частоты в ТЕКУЩЕМ РАСШИФРОВАННОМ тексте
-  const getCipherFreq = () => {
-    // Убираем тире, чтобы они не считались за буквы
+    const getCipherFreq = () => {
     const letters = text.toUpperCase().split('').filter(c => /[А-Я]/.test(c) && c !== '—');
     const totalLetters = letters.length;
     if (totalLetters === 0) return [];

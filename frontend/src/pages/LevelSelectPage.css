@@ -1,4 +1,3 @@
-/* File: src/pages/LevelSelectPage.css */
 .level-select-container {
   padding: 40px;
   text-align: center;
@@ -26,7 +25,7 @@
   border: 1px solid var(--matrix-dim-green);
   color: var(--matrix-dim-green);
   width: 200px;
-  height: 120px; /* Сделал пониже */
+  height: 120px;
   padding: 15px;
   cursor: pointer;
   transition: all 0.3s;
@@ -59,7 +58,6 @@
   text-transform: uppercase;
 }
 
-/* Пройденный уровень */
 .level-card.completed {
   border-color: var(--matrix-green);
   background-color: rgba(0, 50, 0, 0.6);

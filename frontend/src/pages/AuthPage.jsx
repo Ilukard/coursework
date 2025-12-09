@@ -1,4 +1,3 @@
-// File: src/pages/AuthPage.jsx
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import apiClient from '../api/axios';
@@ -27,7 +26,7 @@ const AuthPage = () => {
         navigate('/levels');
       } else {
         setSuccess('Registration successful! Please log in.');
-        setIsLogin(true); // Переключаем на форму входа
+        setIsLogin(true);
       }
     } catch (err) {
       setError(err.response?.data?.error || 'An error occurred. Please try again.');

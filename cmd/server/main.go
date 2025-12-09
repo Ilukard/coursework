@@ -1,4 +1,3 @@
-// File: cmd/server/main.go
 package main
 
 import (
@@ -34,7 +33,7 @@ func main() {
 	r := gin.Default()
 
 	r.Use(cors.New(cors.Config{
-		AllowOrigins:     []string{"*"}, // Для разработки. В продакшене лучше указать конкретный домен.
+		AllowOrigins:     []string{"*"},
 		AllowMethods:     []string{"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"},
 		AllowHeaders:     []string{"Origin", "Content-Type", "Authorization"},
 		ExposeHeaders:    []string{"Content-Length"},
@@ -44,17 +43,14 @@ func main() {
 
 	api := r.Group("/api")
 	{
-		// Регистрация и логин
 		api.POST("/register", handler.RegisterUser(store))
 		api.POST("/login", handler.LoginUser(store, tokenGenerator))
 
-		// Защищенные маршруты
 		protected := api.Group("/")
 		protected.Use(authMiddleware)
 		{
 			protected.GET("/me", handler.GetMyProfile(store))
 
-			// Новые маршруты для уровней
 			protected.GET("/levels", handler.GetLevels(store))
 			protected.GET("/levels/:id", handler.GetLevel(store))
 			protected.POST("/levels/:id/check", handler.CheckSolution(store))

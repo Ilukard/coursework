@@ -1,4 +1,3 @@
-// File: internal/handler/handler.go
 package handler
 
 import (
@@ -18,7 +17,6 @@ type UserCredentials struct {
 	Password string `json:"password" binding:"required"`
 }
 
-// RegisterUser обрабатывает регистрацию нового пользователя
 func RegisterUser(store *storage.Store) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		var creds UserCredentials
@@ -29,7 +27,6 @@ func RegisterUser(store *storage.Store) gin.HandlerFunc {
 
 		_, err := store.CreateUser(c.Request.Context(), creds.Username, creds.Password)
 		if err != nil {
-			// TODO: Более детальная обработка ошибок (например, "username already exists")
 			c.JSON(http.StatusInternalServerError, gin.H{"error": "Could not create user"})
 			return
 		}
@@ -38,7 +35,6 @@ func RegisterUser(store *storage.Store) gin.HandlerFunc {
 	}
 }
 
-// LoginUser обрабатывает вход пользователя и выдает JWT токен
 func LoginUser(store *storage.Store, tg *auth.TokenGenerator) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		var creds UserCredentials
@@ -68,7 +64,6 @@ func LoginUser(store *storage.Store, tg *auth.TokenGenerator) gin.HandlerFunc {
 	}
 }
 
-// GetMyProfile (остается без изменений)
 func GetMyProfile(store *storage.Store) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		username, _ := c.Get("username")
@@ -77,7 +72,6 @@ func GetMyProfile(store *storage.Store) gin.HandlerFunc {
 	}
 }
 
-// GetLevels возвращает список всех уровней и прогресс текущего пользователя
 func GetLevels(store *storage.Store) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		userID, exists := c.Get("user_id")
@@ -112,7 +106,6 @@ func GetLevels(store *storage.Store) gin.HandlerFunc {
 	}
 }
 
-// GetLevel возвращает данные для одного конкретного уровня
 func GetLevel(store *storage.Store) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		levelIDStr := c.Param("id")
@@ -124,7 +117,6 @@ func GetLevel(store *storage.Store) gin.HandlerFunc {
 
 		level, err := store.GetLevelByID(c.Request.Context(), levelID)
 		if err != nil {
-			// TODO: Различать "not found" и другие ошибки
 			c.JSON(http.StatusNotFound, gin.H{"error": "Level not found"})
 			return
 		}
@@ -133,7 +125,6 @@ func GetLevel(store *storage.Store) gin.HandlerFunc {
 	}
 }
 
-// CompleteLevel отмечает уровень как пройденный
 func CompleteLevel(store *storage.Store) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		userID, exists := c.Get("user_id")
@@ -164,7 +155,6 @@ type SolutionCheck struct {
     DecryptedText string `json:"decrypted_text" binding:"required"`
 }
 
-// CheckSolution проверяет решение пользователя
 func CheckSolution(store *storage.Store) gin.HandlerFunc {
     return func(c *gin.Context) {
         userID, _ := c.Get("user_id")
@@ -183,9 +173,7 @@ func CheckSolution(store *storage.Store) gin.HandlerFunc {
             return
         }
 
-        // Простое сравнение (в продакшене лучше нормализовать строки - убрать знаки, привести к одному регистру)
         if strings.ToUpper(solution.DecryptedText) == strings.ToUpper(sourceText) {
-            // Если правильно, отмечаем как пройденный
             err := store.MarkLevelAsComplete(c.Request.Context(), userID.(int), levelID)
             if err != nil {
                 c.JSON(http.StatusInternalServerError, gin.H{"error": "Could not save progress"})

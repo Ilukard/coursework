@@ -1,5 +1,3 @@
-// File: src/pages/GamePage.jsx
-
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import apiClient from '../api/axios';
@@ -10,7 +8,6 @@ import '../components/StatsPanel.css';
 
 const RUSSIAN_ALPHABET = "АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ".split('');
 
-// --- Компоненты ---
 const CharCell = ({ char, mappedChar, isLocked, onToggleLock }) => {
   const { attributes, listeners, setNodeRef, transform } = useDraggable({ id: mappedChar });
   const { isOver, setNodeRef: setDroppableRef } = useDroppable({ id: mappedChar });
@@ -38,7 +35,6 @@ const Bucket = ({ content, isLocked, onToggleLock }) => {
   return <div className="bucket-slot" ref={setNodeRef} style={style}><span className="char-label">Bucket</span>{content ? <DraggableBucketContent /> : <div className="mapped-char">—</div>}</div>;
 };
 
-// --- Модальное окно (Попап) ---
 const Modal = ({ isOpen, type, message, onClose }) => {
   if (!isOpen) return null;
   return (
@@ -52,7 +48,6 @@ const Modal = ({ isOpen, type, message, onClose }) => {
   );
 };
 
-// --- Главный компонент ---
 const GamePage = () => {
   const { levelId } = useParams();
   const navigate = useNavigate();
@@ -65,7 +60,6 @@ const GamePage = () => {
   const [highlightedWordId, setHighlightedWordId] = useState(null);
   const [isStatsVisible, setIsStatsVisible] = useState(false);
   
-  // Состояния для модального окна
   const [modalState, setModalState] = useState({ isOpen: false, type: 'success', message: '' });
 
   useEffect(() => {
@@ -79,7 +73,7 @@ const GamePage = () => {
         setMapping(initialMapping);
         setGameData({ ...response.data, encrypted_text: text });
         setHistory([]);
-      } catch (err) { /*... */ }
+      } catch (err) {}
     };
     fetchGameData();
   }, [levelId]);
@@ -154,7 +148,7 @@ const GamePage = () => {
       } else {
         setModalState({ isOpen: true, type: 'error', message: 'Ошибка расшифровки. Проверьте данные и повторите попытку.' });
       }
-    } catch (err) { /*...*/ }
+    } catch (err) {}
   };
 
   const closeModal = () => {
@@ -168,7 +162,7 @@ const GamePage = () => {
 
   return (
     <>
-      {/* САЙДБАР С ОБУЧЕНИЕМ */}
+      {}
       <aside className="tutorial-sidebar">
         <h2>README.txt</h2>
         
@@ -227,7 +221,7 @@ const GamePage = () => {
       <button className="stats-trigger" onClick={() => setIsStatsVisible(true)}>stat.exe</button>
       <StatsPanel text={rawDecryptedText} isVisible={isStatsVisible} onClose={() => setIsStatsVisible(false)} />
       
-      {/* Наше новое модальное окно */}
+      {}
       <Modal isOpen={modalState.isOpen} type={modalState.type} message={modalState.message} onClose={closeModal} />
     </>
   );
